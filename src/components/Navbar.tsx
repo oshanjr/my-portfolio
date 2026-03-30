@@ -7,7 +7,7 @@ export function Navbar() {
   const isHome = location.pathname === "/";
 
   return (
-    <motion.nav 
+    <motion.nav
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
@@ -19,7 +19,7 @@ export function Navbar() {
           <span>oshajr</span>
         </Link>
         <div className="hidden md:flex items-center gap-8 text-sm font-mono text-gray-400">
-          <a href={isHome ? "#projects" : "/#projects"} className="hover:text-accent transition-colors">/projects</a>
+          <Link to="/projects" className="hover:text-accent transition-colors">/projects</Link>
           <Link to="/music" className="hover:text-accent transition-colors">/music</Link>
           <Link to="/blog" className="hover:text-accent transition-colors">/blog</Link>
           <Link to="/achievements" className="hover:text-accent transition-colors">/achievements</Link>

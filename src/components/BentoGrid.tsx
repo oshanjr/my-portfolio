@@ -11,9 +11,12 @@ const iconMap: Record<string, any> = {
   Terminal: <Terminal className="w-8 h-8 text-accent" />
 };
 
+import { useNavigate } from "react-router-dom";
+
 export function BentoGrid() {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const q = query(collection(db, "projects"), orderBy("order"));
@@ -56,22 +59,23 @@ export function BentoGrid() {
             {projects.map((project, index) => (
               <motion.div
                 key={project.id || index}
+                onClick={() => navigate(`/projects/${project.id}`)}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className={`group relative rounded-2xl border p-8 flex flex-col justify-between overflow-hidden transition-all duration-500 ${project.className}`}
+                className={`cursor-pointer group relative rounded-2xl border p-8 flex flex-col justify-between overflow-hidden transition-all duration-500 ${project.className}`}
               >
                 {/* Hover gradient effect */}
                 <div className="absolute inset-0 bg-gradient-to-r from-accent/0 via-accent/5 to-accent/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                
+
                 {project.imageUrl && (
                   <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none">
                     <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     <div className="absolute inset-0 bg-background/60" />
                   </div>
                 )}
-                
+
                 <div className="flex justify-between items-start z-10">
                   <div className="p-3 bg-background/50 rounded-xl backdrop-blur-sm border border-border">
                     {iconMap[project.icon] || <Terminal className="w-8 h-8 text-accent" />}
@@ -88,8 +92,8 @@ export function BentoGrid() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {project.tags?.map((tag: string, i: number) => (
-                      <span 
-                        key={i} 
+                      <span
+                        key={i}
                         className="px-3 py-1 text-xs font-mono bg-background border border-border rounded-full text-gray-300"
                       >
                         {tag}

@@ -7,6 +7,8 @@ import { Admin } from "./pages/Admin";
 import { Blog } from "./pages/Blog";
 import { BlogPost } from "./pages/BlogPost";
 import { Achievements } from "./pages/Achievements";
+import { Projects } from "./pages/Projects";
+import { ProjectSingle } from "./pages/ProjectSingle";
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
         <main className="flex-grow">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:id" element={<ProjectSingle />} />
             <Route path="/music" element={<Music />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:id" element={<BlogPost />} />
