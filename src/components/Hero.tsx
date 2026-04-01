@@ -77,12 +77,6 @@ export function Hero() {
             >
               Bug Bounty
             </a>
-            <a 
-              href="#contact"
-              className="px-6 py-3 border border-border text-foreground font-medium hover:border-accent hover:text-accent transition-all duration-300"
-            >
-              Contact Me
-            </a>
           </motion.div>
         </motion.div>
       </div>
