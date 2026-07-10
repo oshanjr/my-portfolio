@@ -5,7 +5,6 @@ import { useState } from "react";
 
 const navLinks = [
   { to: "/projects", label: "/projects" },
-  { to: "/music", label: "/music" },
   { to: "/blog", label: "/blog" },
   { to: "/achievements", label: "/achievements" },
   { to: "/#contact", label: "/contact", isAnchor: true },
@@ -35,7 +34,6 @@ export function Navbar() {
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8 text-sm font-mono text-gray-400">
             <Link to="/projects" className="hover:text-accent transition-colors">/projects</Link>
-            <Link to="/music" className="hover:text-accent transition-colors">/music</Link>
             <Link to="/blog" className="hover:text-accent transition-colors">/blog</Link>
             <Link to="/achievements" className="hover:text-accent transition-colors">/achievements</Link>
             <a href={contactHref} className="hover:text-accent transition-colors">/contact</a>

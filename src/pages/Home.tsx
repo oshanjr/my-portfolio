@@ -1,7 +1,7 @@
 import { Hero } from "../components/Hero";
 import { Marquee } from "../components/Marquee";
 import { BentoGrid } from "../components/BentoGrid";
-import { MusicSection } from "../components/MusicSection";
+import { PricingSection } from "../components/PricingSection";
 import { ContactForm } from "../components/ContactForm";
 
 export function Home() {
@@ -10,7 +10,7 @@ export function Home() {
       <Hero />
       <Marquee />
       <BentoGrid />
-      <MusicSection />
+      <PricingSection />
       <ContactForm />
     </>
   );
