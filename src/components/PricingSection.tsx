@@ -202,11 +202,11 @@ export function PricingSection() {
                 exit={{ opacity: 0, y: -30 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className={`relative rounded-3xl p-8 bg-[#18181b] border ${
-                  tier.highlight ? "border-blue-500 shadow-[0_0_30px_rgba(59,130,246,0.15)]" : "border-border"
+                  tier.highlight ? "border-accent shadow-[0_0_30px_rgba(204,255,0,0.15)]" : "border-border"
                 } flex flex-col h-full`}
               >
                 {tier.badge && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-500 text-white px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-background px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
                     {tier.badge}
                   </div>
                 )}
@@ -262,7 +262,7 @@ export function PricingSection() {
                   rel="noopener noreferrer"
                   className={`w-full py-3 px-6 rounded-xl font-bold transition-all duration-300 text-center block ${
                     tier.highlight
-                      ? "bg-blue-500 text-white hover:bg-blue-600 shadow-lg shadow-blue-500/25"
+                      ? "bg-accent text-background hover:brightness-90 shadow-lg shadow-accent/25"
                       : "bg-transparent border border-gray-700 text-white hover:border-gray-500 hover:bg-gray-800"
                   }`}
                 >
