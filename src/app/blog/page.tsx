@@ -1,34 +1,30 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, orderBy, where } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { Calendar, ArrowRight } from "lucide-react";
 
-export function Blog() {
+export default function BlogPage() {
   const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(
-      collection(db, "blogs"),
-      where("published", "==", true),
-      orderBy("date", "desc")
-    );
-    
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setBlogs(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
-        setLoading(false);
-      },
-      (error) => {
-        handleFirestoreError(error, OperationType.GET, "blogs");
+    const fetchBlogs = async () => {
+      try {
+        const res = await fetch("/api/blogs");
+        if (res.ok) {
+          const data = await res.json();
+          setBlogs(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error("Error fetching blogs:", error);
+      } finally {
         setLoading(false);
       }
-    );
+    };
 
-    return () => unsubscribe();
+    fetchBlogs();
   }, []);
 
   return (
@@ -70,7 +66,7 @@ export function Blog() {
                 </div>
                 
                 <h2 className="text-2xl font-bold mb-4 group-hover:text-accent transition-colors">
-                  <Link to={`/blog/${blog.id}`} className="before:absolute before:inset-0">
+                  <Link href={`/blog/${blog.id}`} className="before:absolute before:inset-0">
                     {blog.title}
                   </Link>
                 </h2>
@@ -78,16 +74,16 @@ export function Blog() {
                 <p className="text-gray-400 mb-6 line-clamp-3">
                   {blog.summary}
                 </p>
-                
-                <div className="flex items-center text-accent font-mono text-sm font-medium">
-                  Read Article <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+
+                <div className="flex items-center gap-2 text-accent font-mono text-sm font-medium">
+                  Read Transmission <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </div>
               </motion.article>
             ))}
-            
+
             {blogs.length === 0 && (
-              <div className="text-center py-20 text-gray-500 font-mono border border-dashed border-border rounded-2xl">
-                No transmissions found. Check back later.
+              <div className="text-center py-20 text-gray-500 font-mono border border-border border-dashed rounded-2xl">
+                No transmissions published yet. Check back soon.
               </div>
             )}
           </div>

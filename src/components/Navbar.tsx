@@ -1,6 +1,9 @@
+"use client";
+
 import { motion, AnimatePresence } from "motion/react";
 import { Terminal, Menu, X } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const navLinks = [
@@ -11,8 +14,8 @@ const navLinks = [
 ];
 
 export function Navbar() {
-  const location = useLocation();
-  const isHome = location.pathname === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
 
   const contactHref = isHome ? "#contact" : "/#contact";
@@ -26,16 +29,16 @@ export function Navbar() {
         className="fixed top-0 w-full z-40 bg-background/80 backdrop-blur-md border-b border-border"
       >
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-accent font-mono font-bold text-lg">
+          <Link href="/" className="flex items-center gap-2 text-accent font-mono font-bold text-lg">
             <Terminal size={20} />
             <span>oshajr</span>
           </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8 text-sm font-mono text-gray-400">
-            <Link to="/projects" className="hover:text-accent transition-colors">/projects</Link>
-            <Link to="/blog" className="hover:text-accent transition-colors">/blog</Link>
-            <Link to="/achievements" className="hover:text-accent transition-colors">/achievements</Link>
+            <Link href="/projects" className="hover:text-accent transition-colors">/projects</Link>
+            <Link href="/blog" className="hover:text-accent transition-colors">/blog</Link>
+            <Link href="/achievements" className="hover:text-accent transition-colors">/achievements</Link>
             <a href={contactHref} className="hover:text-accent transition-colors">/contact</a>
           </div>
 
@@ -76,10 +79,10 @@ export function Navbar() {
                 ) : (
                   <Link
                     key={link.label}
-                    to={link.to}
+                    href={link.to}
                     onClick={() => setMenuOpen(false)}
                     className={`font-mono text-sm py-3 px-4 rounded-lg hover:bg-accent/10 transition-all duration-200 ${
-                      location.pathname === link.to
+                      pathname === link.to
                         ? "text-accent bg-accent/10"
                         : "text-gray-400 hover:text-accent"
                     }`}

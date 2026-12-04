@@ -1,26 +1,29 @@
+"use client";
+
 import { motion } from "motion/react";
 import { Play, Disc3, Headphones } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, orderBy, limit } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
 
 export function MusicSection() {
   const [latestRelease, setLatestRelease] = useState<any>(null);
 
   useEffect(() => {
-    const q = query(collection(db, "releases"), orderBy("order"), limit(1));
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        if (!snapshot.empty) {
-          setLatestRelease({ id: snapshot.docs[0].id, ...snapshot.docs[0].data() });
+    const fetchLatestRelease = async () => {
+      try {
+        const res = await fetch("/api/releases?limit=1");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setLatestRelease(data[0]);
+          }
         }
-      },
-      (error) => handleFirestoreError(error, OperationType.GET, "releases")
-    );
+      } catch (error) {
+        console.error("Error fetching latest release:", error);
+      }
+    };
 
-    return () => unsubscribe();
+    fetchLatestRelease();
   }, []);
 
   return (
@@ -57,7 +60,7 @@ export function MusicSection() {
             </div>
 
             <Link 
-              to="/music"
+              href="/music"
               className="inline-flex items-center gap-2 px-6 py-3 mt-8 bg-foreground text-background font-medium hover:bg-accent hover:text-background transition-all duration-300"
             >
               View All Releases
@@ -103,7 +106,7 @@ export function MusicSection() {
                 </div>
               </div>
 
-              {latestRelease?.soundcloudUrl ? (
+              {(latestRelease?.soundcloud_url || latestRelease?.soundcloudUrl) ? (
                 <div className="w-full rounded-xl overflow-hidden border border-border relative z-10">
                   <iframe
                     width="100%"
@@ -111,7 +114,7 @@ export function MusicSection() {
                     scrolling="no"
                     frameBorder="no"
                     allow="autoplay"
-                    src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(latestRelease.soundcloudUrl)}&color=%23ccff00&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`}
+                    src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(latestRelease.soundcloud_url || latestRelease.soundcloudUrl)}&color=%23ccff00&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`}
                   ></iframe>
                 </div>
               ) : (

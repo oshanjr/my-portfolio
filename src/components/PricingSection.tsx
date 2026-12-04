@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, Minus } from "lucide-react";
@@ -217,7 +219,7 @@ export function PricingSection() {
                     {tier.price !== "Custom" && (
                       <span className="text-sm text-gray-400">Rs.</span>
                     )}
-                    {tier.originalPrice && (
+                    {"originalPrice" in tier && typeof tier.originalPrice === "string" && tier.originalPrice && (
                       <span className="line-through text-gray-500 text-2xl mr-2">
                         {tier.originalPrice}
                       </span>

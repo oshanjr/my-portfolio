@@ -4,7 +4,7 @@ import { BentoGrid } from "../components/BentoGrid";
 import { PricingSection } from "../components/PricingSection";
 import { ContactForm } from "../components/ContactForm";
 
-export function Home() {
+export default function HomePage() {
   return (
     <>
       <Hero />

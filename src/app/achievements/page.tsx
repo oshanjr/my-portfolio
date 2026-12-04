@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Shield, Trophy, Target, Activity, Star, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
@@ -18,7 +20,7 @@ interface IntigritiProfile {
   }[];
 }
 
-export function Achievements() {
+export default function Achievements() {
   const [profile, setProfile] = useState<IntigritiProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

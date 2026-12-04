@@ -1,8 +1,8 @@
+"use client";
+
 import { motion } from "motion/react";
 import { Smartphone, ShoppingCart, ShieldAlert, ArrowUpRight, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
 
 const iconMap: Record<string, any> = {
   Smartphone: <Smartphone className="w-8 h-8 text-accent" />,
@@ -11,25 +11,29 @@ const iconMap: Record<string, any> = {
   Terminal: <Terminal className="w-8 h-8 text-accent" />
 };
 
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 
 export function BentoGrid() {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
-    const q = query(collection(db, "projects"), orderBy("order"));
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setProjects(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    const fetchProjects = async () => {
+      try {
+        const res = await fetch("/api/projects");
+        if (res.ok) {
+          const data = await res.json();
+          setProjects(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error("Error fetching projects:", error);
+      } finally {
         setLoading(false);
-      },
-      (error) => handleFirestoreError(error, OperationType.GET, "projects")
-    );
+      }
+    };
 
-    return () => unsubscribe();
+    fetchProjects();
   }, []);
 
   return (
@@ -59,19 +63,19 @@ export function BentoGrid() {
             {projects.map((project, index) => (
               <motion.div
                 key={project.id || index}
-                onClick={() => navigate(`/projects/${project.id}`)}
+                onClick={() => router.push(`/projects/${project.id}`)}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className={`cursor-pointer group relative rounded-2xl border p-8 flex flex-col justify-between overflow-hidden transition-all duration-500 ${project.className}`}
+                className={`cursor-pointer group relative rounded-2xl border p-8 flex flex-col justify-between overflow-hidden transition-all duration-500 ${project.class_name || project.className || ""}`}
               >
                 {/* Hover gradient effect */}
                 <div className="absolute inset-0 bg-gradient-to-r from-accent/0 via-accent/5 to-accent/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-                {project.imageUrl && (
+                {(project.image_url || project.imageUrl) && (
                   <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none">
-                    <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    <img src={project.image_url || project.imageUrl} alt={project.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     <div className="absolute inset-0 bg-background/60" />
                   </div>
                 )}
@@ -81,7 +85,7 @@ export function BentoGrid() {
                     {iconMap[project.icon] || <Terminal className="w-8 h-8 text-accent" />}
                   </div>
                   <div className="flex items-center gap-2">
-                    {project.liveUrl && (
+                    {(project.live_url || project.liveUrl) && (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-accent/10 border border-accent/30 text-accent">
                         <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                         Live

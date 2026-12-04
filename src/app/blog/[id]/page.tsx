@@ -1,14 +1,16 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowLeft, Calendar } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-export function BlogPost() {
-  const { id } = useParams<{ id: string }>();
+export default function BlogPostPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const [blog, setBlog] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -17,16 +19,15 @@ export function BlogPost() {
     const fetchBlog = async () => {
       if (!id) return;
       try {
-        const docRef = doc(db, "blogs", id);
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          setBlog({ id: docSnap.id, ...docSnap.data() });
-        } else {
+        const res = await fetch(`/api/blogs/${id}`);
+        if (!res.ok) {
           setError(true);
+        } else {
+          const data = await res.json();
+          setBlog(data);
         }
       } catch (err) {
-        handleFirestoreError(err, OperationType.GET, `blogs/${id}`);
+        console.error("Error fetching blog:", err);
         setError(true);
       } finally {
         setLoading(false);
@@ -49,7 +50,7 @@ export function BlogPost() {
       <div className="min-h-screen pt-32 px-6 text-center">
         <h1 className="text-3xl font-bold mb-4">Post Not Found</h1>
         <p className="text-gray-400 mb-8 font-mono">The transmission you are looking for does not exist.</p>
-        <Link to="/blog" className="inline-flex items-center gap-2 text-accent hover:underline font-mono">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-accent hover:underline font-mono">
           <ArrowLeft size={16} /> Back to Transmissions
         </Link>
       </div>
@@ -61,7 +62,7 @@ export function BlogPost() {
       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none" />
       
       <article className="max-w-3xl mx-auto relative z-10">
-        <Link to="/blog" className="inline-flex items-center gap-2 text-gray-400 hover:text-accent transition-colors font-mono text-sm mb-12">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-gray-400 hover:text-accent transition-colors font-mono text-sm mb-12">
           <ArrowLeft size={16} /> Back to Transmissions
         </Link>
 

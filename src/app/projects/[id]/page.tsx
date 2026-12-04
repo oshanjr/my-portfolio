@@ -1,7 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { useParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, Terminal, LayoutList, Image as ImageIcon, Globe, ExternalLink, Monitor, Smartphone, RotateCw } from "lucide-react";
 
@@ -18,9 +18,10 @@ function getSafeHttpUrl(rawUrl?: string): string | null {
     }
 }
 
-export function ProjectSingle() {
-    const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
+export default function ProjectSinglePage() {
+    const params = useParams<{ id: string }>();
+    const id = params?.id;
+    const router = useRouter();
     const [project, setProject] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
@@ -31,12 +32,10 @@ export function ProjectSingle() {
         const fetchProject = async () => {
             if (!id) return;
             try {
-                const docRef = doc(db, "projects", id);
-                const docSnap = await getDoc(docRef);
-                if (docSnap.exists()) {
-                    setProject({ id: docSnap.id, ...docSnap.data() });
-                } else {
-                    console.error("No such project!");
+                const res = await fetch(`/api/projects/${id}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    setProject(data);
                 }
             } catch (error) {
                 console.error("Error fetching project:", error);
@@ -48,9 +47,7 @@ export function ProjectSingle() {
     }, [id]);
 
     if (loading) {
-        const safeLiveUrl = getSafeHttpUrl(project.liveUrl);
-
-    return (
+        return (
             <div className="min-h-screen flex items-center justify-center">
                 <span className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
             </div>
@@ -58,19 +55,17 @@ export function ProjectSingle() {
     }
 
     if (!project) {
-        const safeLiveUrl = getSafeHttpUrl(project.liveUrl);
-
-    return (
+        return (
             <div className="min-h-screen flex flex-col items-center justify-center gap-4">
                 <h1 className="text-2xl font-bold font-mono">Project not found</h1>
-                <button onClick={() => navigate("/projects")} className="text-accent flex items-center gap-2 hover:underline">
+                <button onClick={() => router.push("/projects")} className="text-accent flex items-center gap-2 hover:underline">
                     <ArrowLeft size={16} /> Back to Projects
                 </button>
             </div>
         );
     }
 
-    const safeLiveUrl = getSafeHttpUrl(project.liveUrl);
+    const safeLiveUrl = getSafeHttpUrl(project.live_url || project.liveUrl);
 
     return (
         <div className="pt-32 pb-24 px-6 min-h-screen relative z-10">
@@ -78,7 +73,7 @@ export function ProjectSingle() {
                 <motion.button
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    onClick={() => navigate("/projects")}
+                    onClick={() => router.push("/projects")}
                     className="flex items-center gap-2 text-gray-400 hover:text-accent transition-colors font-mono text-sm mb-12 group"
                 >
                     <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
@@ -90,9 +85,9 @@ export function ProjectSingle() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
                 >
-                    {project.imageUrl && (
+                    {(project.image_url || project.imageUrl) && (
                         <div className="w-full h-64 md:h-96 rounded-2xl overflow-hidden mb-12 border border-border relative">
-                            <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
+                            <img src={project.image_url || project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
                         </div>
                     )}
@@ -185,7 +180,6 @@ export function ProjectSingle() {
                             </div>
 
                             <div className="rounded-2xl border border-border bg-surface/50 overflow-hidden">
-                                {/* Browser Chrome Bar */}
                                 <div className="flex items-center gap-3 px-4 py-3 bg-surface border-b border-border">
                                     <div className="flex items-center gap-1.5 shrink-0">
                                         <span className="w-3 h-3 rounded-full bg-red-500/70" />
@@ -197,7 +191,6 @@ export function ProjectSingle() {
                                     </div>
                                 </div>
 
-                                {/* Iframe Viewport */}
                                 <div className="bg-background/60 flex justify-center p-0 sm:p-4 relative">
                                     {iframeLoading && (
                                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10 pointer-events-none">

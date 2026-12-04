@@ -1,25 +1,29 @@
-import { motion } from "motion/react";
-import { Play, Disc3, Headphones, Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+"use client";
 
-export function Music() {
+import { motion } from "motion/react";
+import { Disc3, Headphones, Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
+
+export default function MusicPage() {
   const [releases, setReleases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, "releases"), orderBy("order"));
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setReleases(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    const fetchReleases = async () => {
+      try {
+        const res = await fetch("/api/releases");
+        if (res.ok) {
+          const data = await res.json();
+          setReleases(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error("Error fetching releases:", error);
+      } finally {
         setLoading(false);
-      },
-      (error) => handleFirestoreError(error, OperationType.GET, "releases")
-    );
+      }
+    };
 
-    return () => unsubscribe();
+    fetchReleases();
   }, []);
 
   return (
@@ -87,7 +91,7 @@ export function Music() {
                     </div>
                   </div>
 
-                  {release.soundcloudUrl && (
+                  {(release.soundcloud_url || release.soundcloudUrl) && (
                     <div className="w-full rounded-xl overflow-hidden border border-border">
                       <iframe
                         width="100%"
@@ -95,7 +99,7 @@ export function Music() {
                         scrolling="no"
                         frameBorder="no"
                         allow="autoplay"
-                        src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(release.soundcloudUrl)}&color=%23ccff00&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`}
+                        src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(release.soundcloud_url || release.soundcloudUrl)}&color=%23ccff00&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`}
                       ></iframe>
                     </div>
                   )}

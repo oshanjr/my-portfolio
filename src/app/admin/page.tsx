@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
-import { signInWithPopup, signOut, onAuthStateChanged, User } from "firebase/auth";
-import { collection, onSnapshot, doc, deleteDoc, setDoc, addDoc, query, orderBy } from "firebase/firestore";
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from "../lib/firebase";
-import { seedDatabase } from "../lib/seed";
-import { LogOut, Plus, Trash2, Edit2, Database, X } from "lucide-react";
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { LogOut, Plus, Trash2, Database, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+const ADMIN_EMAIL = "oshanjayasri@gmail.com";
+
 type TabType = "projects" | "releases" | "blogs";
 
-export function Admin() {
-  const [user, setUser] = useState<User | null>(null);
+export default function Admin() {
+  const [user, setUser] = useState<{ email: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -73,77 +73,81 @@ export function Admin() {
     }
   };
 
+  const fetchAllData = useCallback(async () => {
+    const [projRes, relRes, blogRes] = await Promise.all([
+      fetch("/api/projects"),
+      fetch("/api/releases"),
+      fetch("/api/blogs?all=true"),
+    ]);
+
+    if (projRes.ok) setProjects(await projRes.json());
+    if (relRes.ok) setReleases(await relRes.json());
+    if (blogRes.ok) setBlogs(await blogRes.json());
+  }, []);
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        if (currentUser.email === "oshanjayasri@gmail.com") {
-          setIsAdmin(true);
-          setLoginError("");
-        } else {
-          setIsAdmin(false);
-          setLoginError("Unauthorized: Only oshanjayasri@gmail.com can access the admin panel.");
-          signOut(auth);
+    const params = new URLSearchParams(window.location.search);
+    const errParam = params.get("error");
+    if (errParam) {
+      setLoginError(errParam);
+    }
+
+    const checkSession = async () => {
+      try {
+        const res = await fetch("/api/admin/session");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated) {
+            setUser({ email: data.email || ADMIN_EMAIL });
+            setIsAdmin(true);
+          }
         }
-      } else {
-        setIsAdmin(false);
+      } catch (error) {
+        console.error("Session check error:", error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    };
+
+    checkSession();
   }, []);
 
   useEffect(() => {
     if (!user || !isAdmin) return;
+    fetchAllData();
+  }, [user, isAdmin, fetchAllData]);
 
-    const unsubProjects = onSnapshot(
-      query(collection(db, "projects"), orderBy("order")),
-      (snapshot) => setProjects(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))),
-      (error) => handleFirestoreError(error, OperationType.GET, "projects")
-    );
-
-    const unsubReleases = onSnapshot(
-      query(collection(db, "releases"), orderBy("order")),
-      (snapshot) => setReleases(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))),
-      (error) => handleFirestoreError(error, OperationType.GET, "releases")
-    );
-
-    const unsubBlogs = onSnapshot(
-      query(collection(db, "blogs"), orderBy("date", "desc")),
-      (snapshot) => setBlogs(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))),
-      (error) => handleFirestoreError(error, OperationType.GET, "blogs")
-    );
-
-    return () => {
-      unsubProjects();
-      unsubReleases();
-      unsubBlogs();
-    };
-  }, [user, isAdmin]);
-
-  const handleLogin = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error("Login failed", error);
-    }
+  const handleLogin = () => {
+    window.location.href = "/api/admin/google";
   };
 
-  const handleLogout = () => signOut(auth);
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setUser(null);
+    setIsAdmin(false);
+  };
 
   const handleDelete = async (collectionName: string, id: string) => {
     if (window.confirm("Are you sure you want to delete this item?")) {
-      try {
-        await deleteDoc(doc(db, collectionName, id));
-      } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, `${collectionName}/${id}`);
+      const res = await fetch(`/api/${collectionName}/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(`Failed to delete: ${data.error || res.statusText}`);
+      } else {
+        await fetchAllData();
       }
     }
   };
 
   const handleSeed = async () => {
-    if (window.confirm("Seed Database only adds default sample items when a collection is empty. Continue?")) {
-      await seedDatabase();
+    if (window.confirm("Seed Database only adds default sample items when a table is empty. Continue?")) {
+      const res = await fetch("/api/seed", { method: "POST" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to seed database.");
+      } else {
+        await fetchAllData();
+      }
     }
   };
 
@@ -165,37 +169,68 @@ export function Admin() {
     setSaveError("");
     setIsSaving(true);
     try {
-      let dataToSave = { ...formData };
-      
-      // Data type conversions
+      let payload: Record<string, any> = {};
+
       if (activeTab === "projects") {
-        dataToSave.order = Number(dataToSave.order || 0);
-        if (typeof dataToSave.tags === 'string') {
-          dataToSave.tags = dataToSave.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
-        } else if (!Array.isArray(dataToSave.tags)) {
-          dataToSave.tags = [];
-        }
-        if (typeof dataToSave.imageUrl === 'string' && !dataToSave.imageUrl.trim()) {
-          delete dataToSave.imageUrl;
-        }
-        if (typeof dataToSave.liveUrl === 'string') {
-          const trimmedUrl = dataToSave.liveUrl.trim();
-          if (trimmedUrl) {
-            dataToSave.liveUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
-          } else {
-            delete dataToSave.liveUrl;
-          }
-        }
+        const tags =
+          typeof formData.tags === "string"
+            ? formData.tags.split(",").map((t: string) => t.trim()).filter(Boolean)
+            : Array.isArray(formData.tags)
+            ? formData.tags
+            : [];
+
+        const trimmedImage = typeof formData.imageUrl === "string" ? formData.imageUrl.trim() : "";
+        const trimmedLive = typeof formData.liveUrl === "string" ? formData.liveUrl.trim() : "";
+        const liveUrl = trimmedLive
+          ? /^https?:\/\//i.test(trimmedLive)
+            ? trimmedLive
+            : `https://${trimmedLive}`
+          : null;
+
+        payload = {
+          title: (formData.title || "").trim(),
+          description: (formData.description || "").trim(),
+          icon: (formData.icon || "Terminal").trim(),
+          tags,
+          class_name: (formData.className || "").trim(),
+          order: Number(formData.order || 0),
+          image_url: trimmedImage || null,
+          screenshots: Array.isArray(formData.screenshots) ? formData.screenshots : [],
+          live_url: liveUrl,
+        };
       } else if (activeTab === "releases") {
-        dataToSave.order = Number(dataToSave.order || 0);
+        const trimmedSoundcloud = typeof formData.soundcloudUrl === "string" ? formData.soundcloudUrl.trim() : "";
+        payload = {
+          title: (formData.title || "").trim(),
+          type: (formData.type || "").trim(),
+          genre: (formData.genre || "").trim(),
+          date: (formData.date || "").trim(),
+          duration: (formData.duration || "").trim(),
+          cover: (formData.cover || "").trim(),
+          order: Number(formData.order || 0),
+          soundcloud_url: trimmedSoundcloud || null,
+        };
       } else if (activeTab === "blogs") {
-        dataToSave.published = dataToSave.published === true || dataToSave.published === "true";
-        if (!dataToSave.date) {
-          dataToSave.date = new Date().toISOString();
-        }
+        payload = {
+          title: (formData.title || "").trim(),
+          summary: (formData.summary || "").trim(),
+          content: formData.content || "",
+          date: formData.date || new Date().toISOString(),
+          published: formData.published === true || formData.published === "true",
+        };
       }
 
-      await addDoc(collection(db, activeTab), dataToSave);
+      const res = await fetch(`/api/${activeTab}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Failed to save (${res.status})`);
+      }
+
+      await fetchAllData();
       closeModal();
     } catch (error) {
       console.error("Error saving document:", error);

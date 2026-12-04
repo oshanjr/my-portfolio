@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { Send, Mail, User, MessageSquare, CheckCircle, AlertCircle } from "lucide-react";
@@ -13,9 +15,9 @@ import emailjs from "@emailjs/browser";
 // 3. Copy your Public Key from Account → API Keys
 // Then replace the three constants below:
 // ---------------------------------------------------------------------------
-const EMAILJS_SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID  || "YOUR_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
-const EMAILJS_PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY  || "YOUR_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID  = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID  || "YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
+const EMAILJS_PUBLIC_KEY  = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY  || "YOUR_PUBLIC_KEY";
 
 type FormData = {
   name: string;

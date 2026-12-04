@@ -1,11 +1,11 @@
 import { Github, Linkedin, Twitter, Terminal } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 export function Footer() {
   return (
     <footer className="py-12 px-6 border-t border-border bg-surface/30 relative z-10">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-        <Link to="/" className="flex items-center gap-2 text-accent font-mono font-bold">
+        <Link href="/" className="flex items-center gap-2 text-accent font-mono font-bold">
           <Terminal size={20} />
           <span>oshajr</span>
         </Link>
