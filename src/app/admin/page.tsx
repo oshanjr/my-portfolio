@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { LogOut, Plus, Trash2, Database, X } from "lucide-react";
+import { LogOut, Plus, Trash2, Edit2, Database, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -22,6 +22,7 @@ export default function Admin() {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<any>({});
   const [isPreview, setIsPreview] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -152,7 +153,47 @@ export default function Admin() {
   };
 
   const openModal = () => {
+    setEditingId(null);
     setFormData({});
+    setSaveError("");
+    setIsPreview(false);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (item: any) => {
+    setEditingId(item.id);
+    if (activeTab === "projects") {
+      setFormData({
+        title: item.title || "",
+        description: item.description || "",
+        liveUrl: item.live_url || item.liveUrl || "",
+        icon: item.icon || "",
+        order: item.order ?? 0,
+        tags: Array.isArray(item.tags) ? item.tags.join(", ") : item.tags || "",
+        className: item.class_name || item.className || "",
+        imageUrl: item.image_url || item.imageUrl || "",
+        screenshots: Array.isArray(item.screenshots) ? item.screenshots : [],
+      });
+    } else if (activeTab === "releases") {
+      setFormData({
+        title: item.title || "",
+        type: item.type || "",
+        genre: item.genre || "",
+        date: item.date || "",
+        duration: item.duration || "",
+        order: item.order ?? 0,
+        cover: item.cover || "",
+        soundcloudUrl: item.soundcloud_url || item.soundcloudUrl || "",
+      });
+    } else if (activeTab === "blogs") {
+      setFormData({
+        title: item.title || "",
+        summary: item.summary || "",
+        content: item.content || "",
+        date: item.date || "",
+        published: Boolean(item.published),
+      });
+    }
     setSaveError("");
     setIsPreview(false);
     setIsModalOpen(true);
@@ -160,6 +201,7 @@ export default function Admin() {
 
   const closeModal = () => {
     setIsModalOpen(false);
+    setEditingId(null);
     setFormData({});
     setSaveError("");
   };
@@ -220,8 +262,9 @@ export default function Admin() {
         };
       }
 
-      const res = await fetch(`/api/${activeTab}`, {
-        method: "POST",
+      const endpoint = editingId ? `/api/${activeTab}/${editingId}` : `/api/${activeTab}`;
+      const res = await fetch(endpoint, {
+        method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -318,7 +361,18 @@ export default function Admin() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => handleDelete(activeTab, item.id)} className="p-2 text-gray-400 hover:text-red-500 transition-colors">
+                  <button
+                    onClick={() => openEditModal(item)}
+                    className="p-2 text-gray-400 hover:text-accent transition-colors"
+                    title="Edit"
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(activeTab, item.id)}
+                    className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                    title="Delete"
+                  >
                     <Trash2 size={18} />
                   </button>
                 </div>
@@ -338,7 +392,9 @@ export default function Admin() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-surface border border-border rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center p-6 border-b border-border sticky top-0 bg-surface z-10">
-              <h2 className="text-xl font-bold capitalize">Add New {activeTab.slice(0, -1)}</h2>
+              <h2 className="text-xl font-bold capitalize">
+                {editingId ? `Edit ${activeTab.slice(0, -1)}` : `Add New ${activeTab.slice(0, -1)}`}
+              </h2>
               <button onClick={closeModal} className="text-gray-400 hover:text-foreground">
                 <X size={24} />
               </button>
@@ -518,7 +574,7 @@ export default function Admin() {
                   Cancel
                 </button>
                 <button type="submit" disabled={isUploading || isSaving} className="px-6 py-2 bg-accent text-background rounded-lg font-medium hover:bg-[#b3e600] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                  {isUploading ? "Uploading..." : isSaving ? "Saving..." : `Save ${activeTab.slice(0, -1)}`}
+                  {isUploading ? "Uploading..." : isSaving ? "Saving..." : `${editingId ? "Update" : "Save"} ${activeTab.slice(0, -1)}`}
                 </button>
               </div>
             </form>

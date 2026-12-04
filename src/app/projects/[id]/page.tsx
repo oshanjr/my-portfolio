@@ -68,23 +68,26 @@ export default function ProjectSinglePage() {
     const safeLiveUrl = getSafeHttpUrl(project.live_url || project.liveUrl);
 
     return (
-        <div className="pt-32 pb-24 px-6 min-h-screen relative z-10">
-            <div className="max-w-4xl mx-auto">
-                <motion.button
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    onClick={() => router.push("/projects")}
-                    className="flex items-center gap-2 text-gray-400 hover:text-accent transition-colors font-mono text-sm mb-12 group"
-                >
-                    <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-                    Back to Projects
-                </motion.button>
+        <div className="pt-32 pb-24 px-4 sm:px-6 min-h-screen relative z-10">
+            <div className="max-w-7xl mx-auto">
+                <div className="max-w-4xl mx-auto">
+                    <motion.button
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        onClick={() => router.push("/projects")}
+                        className="flex items-center gap-2 text-gray-400 hover:text-accent transition-colors font-mono text-sm mb-12 group"
+                    >
+                        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+                        Back to Projects
+                    </motion.button>
+                </div>
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
                 >
+                    <div className="max-w-4xl mx-auto">
                     {(project.image_url || project.imageUrl) && (
                         <div className="w-full h-64 md:h-96 rounded-2xl overflow-hidden mb-12 border border-border relative">
                             <img src={project.image_url || project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
@@ -130,6 +133,7 @@ export default function ProjectSinglePage() {
                             <p className="whitespace-pre-wrap text-lg">{project.description}</p>
                         </div>
                     </div>
+                </div>
 
                     {safeLiveUrl && (
                         <div className="mb-16">
@@ -191,25 +195,37 @@ export default function ProjectSinglePage() {
                                     </div>
                                 </div>
 
-                                <div className="bg-background/60 flex justify-center p-0 sm:p-4 relative">
+                                <div
+                                    className={`bg-background/60 flex justify-center relative ${
+                                        previewDevice === "mobile" ? "p-4" : "p-0"
+                                    }`}
+                                >
                                     {iframeLoading && (
                                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10 pointer-events-none">
                                             <span className="w-7 h-7 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                                         </div>
                                     )}
-                                    <iframe
-                                        key={previewKey}
-                                        src={safeLiveUrl}
-                                        title={`${project.title} live preview`}
-                                        onLoad={() => setIframeLoading(false)}
-                                        className={`bg-white transition-all duration-300 border border-border ${
+                                    <div
+                                        className={`overflow-hidden transition-all duration-300 ${
                                             previewDevice === "mobile"
-                                                ? "w-[390px] max-w-full h-[680px] rounded-2xl shadow-2xl"
-                                                : "w-full h-[600px] sm:rounded-xl"
+                                                ? "w-[390px] max-w-full rounded-2xl border border-border shadow-2xl"
+                                                : "w-full"
                                         }`}
-                                        loading="lazy"
-                                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                                    />
+                                    >
+                                        <iframe
+                                            key={previewKey}
+                                            src={safeLiveUrl}
+                                            title={`${project.title} live preview`}
+                                            onLoad={() => setIframeLoading(false)}
+                                            className={`bg-white block border-0 ${
+                                                previewDevice === "mobile"
+                                                    ? "w-[calc(100%+18px)] h-[680px]"
+                                                    : "w-[calc(100%+18px)] h-[720px]"
+                                            }`}
+                                            loading="lazy"
+                                            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -224,7 +240,7 @@ export default function ProjectSinglePage() {
                     )}
 
                     {project.screenshots && project.screenshots.length > 0 && (
-                        <div className="mt-16">
+                        <div className="mt-16 max-w-4xl mx-auto">
                             <h2 className="flex items-center gap-2 text-xl font-bold mb-6 font-mono">
                                 <ImageIcon className="text-accent" /> Gallery
                             </h2>
