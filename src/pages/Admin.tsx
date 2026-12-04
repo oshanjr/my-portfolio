@@ -165,6 +165,14 @@ export function Admin() {
         if (typeof dataToSave.tags === 'string') {
           dataToSave.tags = dataToSave.tags.split(',').map((t: string) => t.trim());
         }
+        if (typeof dataToSave.liveUrl === 'string') {
+          const trimmedUrl = dataToSave.liveUrl.trim();
+          if (trimmedUrl) {
+            dataToSave.liveUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
+          } else {
+            delete dataToSave.liveUrl;
+          }
+        }
       } else if (activeTab === "releases") {
         dataToSave.order = Number(dataToSave.order || 0);
       } else if (activeTab === "blogs") {
@@ -296,6 +304,19 @@ export function Admin() {
                   <div>
                     <label className="block text-sm font-mono text-gray-400 mb-2">Description</label>
                     <textarea required className="w-full bg-background border border-border rounded-lg px-4 py-2 focus:outline-none focus:border-accent h-24" value={formData.description || ""} onChange={e => setFormData({...formData, description: e.target.value})} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-mono text-gray-400 mb-2">Live Project URL (Optional)</label>
+                    <input
+                      type="url"
+                      placeholder="https://my-web-project.vercel.app"
+                      className="w-full bg-background border border-border rounded-lg px-4 py-2 focus:outline-none focus:border-accent"
+                      value={formData.liveUrl || ""}
+                      onChange={e => setFormData({...formData, liveUrl: e.target.value})}
+                    />
+                    <p className="text-xs text-gray-500 font-mono mt-1">
+                      If provided, visitors can interact with a live preview inside the project page.
+                    </p>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>

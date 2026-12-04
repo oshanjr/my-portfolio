@@ -14,6 +14,9 @@ service cloud.firestore {
     //   - icon: string (required, max 50 chars)
     //   - tags: list of strings (required, max 20 items, max 50 chars each)
     //   - className: string (required, max 200 chars)
+    //   - imageUrl: string (optional, max 500 chars)
+    //   - screenshots: list of strings (optional, max 10 items)
+    //   - liveUrl: string (optional, max 500 chars)
     //   - order: number (required)
     //
     // Collection: releases
@@ -25,6 +28,9 @@ service cloud.firestore {
     //   - date: string (required, max 50 chars)
     //   - duration: string (required, max 20 chars)
     //   - cover: string (required, max 200 chars)
+    //   - imageUrl: string (optional, max 500 chars)
+    //   - screenshots: list of strings (optional, max 10 items)
+    //   - liveUrl: string (optional, max 500 chars)
     //   - order: number (required)
     //
     // Collection: blogs
@@ -76,7 +82,7 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidProject(data) {
-      return hasOnlyAllowedFields(['title', 'description', 'icon', 'tags', 'className', 'order', 'imageUrl', 'screenshots']) &&
+      return hasOnlyAllowedFields(['title', 'description', 'icon', 'tags', 'className', 'order', 'imageUrl', 'screenshots', 'liveUrl']) &&
              data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
              data.description is string && data.description.size() > 0 && data.description.size() <= 1000 &&
              data.icon is string && data.icon.size() > 0 && data.icon.size() <= 50 &&
@@ -84,7 +90,8 @@ service cloud.firestore {
              data.className is string && data.className.size() > 0 && data.className.size() <= 200 &&
              data.order is number &&
              (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500)) &&
-             (!('screenshots' in data) || (data.screenshots is list && data.screenshots.size() <= 10));
+             (!('screenshots' in data) || (data.screenshots is list && data.screenshots.size() <= 10)) &&
+             (!('liveUrl' in data) || (data.liveUrl is string && data.liveUrl.size() <= 500));
     }
 
     function isValidRelease(data) {

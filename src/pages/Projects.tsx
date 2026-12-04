@@ -76,7 +76,15 @@ export function Projects() {
                                     <div className="p-3 bg-background/80 rounded-xl backdrop-blur-sm border border-border">
                                         {iconMap[project.icon] || <Terminal className="w-8 h-8 text-accent" />}
                                     </div>
-                                    <ArrowUpRight className="w-6 h-6 text-gray-500 group-hover:text-accent transition-colors duration-300" />
+                                    <div className="flex items-center gap-2">
+                                        {project.liveUrl && (
+                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-accent/10 border border-accent/30 text-accent">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                                Live
+                                            </span>
+                                        )}
+                                        <ArrowUpRight className="w-6 h-6 text-gray-500 group-hover:text-accent transition-colors duration-300" />
+                                    </div>
                                 </div>
 
                                 <div className="z-10 mt-auto">
