@@ -25,6 +25,8 @@ export function Admin() {
   const [formData, setFormData] = useState<any>({});
   const [isPreview, setIsPreview] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const uploadToImgBB = async (file: File) => {
     const formData = new FormData();
@@ -140,11 +142,14 @@ export function Admin() {
   };
 
   const handleSeed = async () => {
-    await seedDatabase();
+    if (window.confirm("Seed Database only adds default sample items when a collection is empty. Continue?")) {
+      await seedDatabase();
+    }
   };
 
   const openModal = () => {
     setFormData({});
+    setSaveError("");
     setIsPreview(false);
     setIsModalOpen(true);
   };
@@ -152,10 +157,13 @@ export function Admin() {
   const closeModal = () => {
     setIsModalOpen(false);
     setFormData({});
+    setSaveError("");
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveError("");
+    setIsSaving(true);
     try {
       let dataToSave = { ...formData };
       
@@ -163,7 +171,12 @@ export function Admin() {
       if (activeTab === "projects") {
         dataToSave.order = Number(dataToSave.order || 0);
         if (typeof dataToSave.tags === 'string') {
-          dataToSave.tags = dataToSave.tags.split(',').map((t: string) => t.trim());
+          dataToSave.tags = dataToSave.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+        } else if (!Array.isArray(dataToSave.tags)) {
+          dataToSave.tags = [];
+        }
+        if (typeof dataToSave.imageUrl === 'string' && !dataToSave.imageUrl.trim()) {
+          delete dataToSave.imageUrl;
         }
         if (typeof dataToSave.liveUrl === 'string') {
           const trimmedUrl = dataToSave.liveUrl.trim();
@@ -185,8 +198,11 @@ export function Admin() {
       await addDoc(collection(db, activeTab), dataToSave);
       closeModal();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, activeTab);
-      alert("Error saving document. Check console.");
+      console.error("Error saving document:", error);
+      const message = error instanceof Error ? error.message : String(error);
+      setSaveError(message);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -294,6 +310,11 @@ export function Admin() {
             </div>
             
             <form onSubmit={handleSave} className="p-6 space-y-6">
+              {saveError && (
+                <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm font-mono break-words">
+                  Failed to save: {saveError}
+                </div>
+              )}
               {/* Project Fields */}
               {activeTab === "projects" && (
                 <>
@@ -461,8 +482,8 @@ export function Admin() {
                 <button type="button" onClick={closeModal} className="px-6 py-2 rounded-lg font-medium hover:bg-surface transition-colors">
                   Cancel
                 </button>
-                <button type="submit" disabled={isUploading} className="px-6 py-2 bg-accent text-background rounded-lg font-medium hover:bg-[#b3e600] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                  {isUploading ? "Uploading..." : `Save ${activeTab.slice(0, -1)}`}
+                <button type="submit" disabled={isUploading || isSaving} className="px-6 py-2 bg-accent text-background rounded-lg font-medium hover:bg-[#b3e600] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                  {isUploading ? "Uploading..." : isSaving ? "Saving..." : `Save ${activeTab.slice(0, -1)}`}
                 </button>
               </div>
             </form>
